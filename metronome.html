@@ -370,17 +370,41 @@
             document.getElementById('scoreDisplay').innerText = String(score).padStart(6, '0');
         }
 
-        function playSound(freq) {
+        function playWoodblock(isAccent, when) {
+            const t = when || audioCtx.currentTime;
+
+            // Tone oscillator — woodblock body
             const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.type = freq > 600 ? 'square' : 'square';
-            osc.frequency.value = freq;
-            gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.12);
-            osc.start(audioCtx.currentTime);
-            osc.stop(audioCtx.currentTime + 0.12);
+            const oscGain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(isAccent ? 1200 : 800, t);
+            osc.frequency.exponentialRampToValueAtTime(isAccent ? 600 : 400, t + 0.04);
+            oscGain.gain.setValueAtTime(isAccent ? 0.7 : 0.5, t);
+            oscGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+            osc.connect(oscGain);
+            oscGain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.08);
+
+            // Noise burst — woodblock click/attack
+            const bufferSize = audioCtx.sampleRate * 0.04;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1);
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const bandpass = audioCtx.createBiquadFilter();
+            bandpass.type = 'bandpass';
+            bandpass.frequency.value = isAccent ? 1400 : 900;
+            bandpass.Q.value = 3;
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.setValueAtTime(isAccent ? 0.6 : 0.35, t);
+            noiseGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+            noise.connect(bandpass);
+            bandpass.connect(noiseGain);
+            noiseGain.connect(audioCtx.destination);
+            noise.start(t);
+            noise.stop(t + 0.04);
         }
 
         function scheduler() {
@@ -392,11 +416,7 @@
                 const delay = (tickAt - audioCtx.currentTime) * 1000;
                 setTimeout(() => highlightBeat(beat), Math.max(0, delay));
 
-                if (beat === 0) {
-                    playSound(880);
-                } else {
-                    playSound(440);
-                }
+                playWoodblock(beat === 0, tickAt);
 
                 nextTickTime += 60 / bpm;
                 currentBeat = (currentBeat + 1) % beatsPerBar;
