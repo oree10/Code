@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <title>מטרונום תופים</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #0a0a1a;
+            background-image:
+                radial-gradient(circle, #1a1a3a 1px, transparent 1px);
+            background-size: 32px 32px;
+            font-family: 'Press Start 2P', monospace;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Pixel border mixin */
+        .pixel-box {
+            image-rendering: pixelated;
+            border: 4px solid #fff;
+            box-shadow:
+                0 0 0 4px #0a0a1a,
+                0 0 0 8px #fff,
+                8px 8px 0 8px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            color: #ffe033;
+            text-shadow:
+                3px 3px 0 #b86f00,
+                6px 6px 0 #7a4700;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 0.45rem;
+            color: #ff6bdf;
+            margin-bottom: 32px;
+            letter-spacing: 4px;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Main panel */
+        .panel {
+            background: #12122a;
+            padding: 32px 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        /* Beat visualizer */
+        .beat-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .beat-block {
+            width: 44px;
+            height: 44px;
+            background: #1e1e40;
+            border: 3px solid #3a3a6a;
+            box-shadow: 3px 3px 0 #000;
+            transition: background 0.05s, border-color 0.05s;
+            image-rendering: pixelated;
+            position: relative;
+        }
+
+        .beat-block.one {
+            border-color: #ffe033;
+        }
+
+        .beat-block.active.one {
+            background: #ffe033;
+            border-color: #fff;
+            box-shadow: 0 0 12px #ffe033, 3px 3px 0 #000;
+        }
+
+        .beat-block.active {
+            background: #00e5ff;
+            border-color: #fff;
+            box-shadow: 0 0 12px #00e5ff, 3px 3px 0 #000;
+        }
+
+        /* BPM Section */
+        .section-label {
+            font-size: 0.5rem;
+            color: #aaa;
+            margin-bottom: 10px;
+            text-align: center;
+            letter-spacing: 3px;
+        }
+
+        .bpm-display {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .bpm-number {
+            font-size: 3rem;
+            color: #00e5ff;
+            text-shadow: 3px 3px 0 #005f70, 6px 6px 0 #003040;
+            line-height: 1;
+        }
+
+        .bpm-unit {
+            font-size: 0.5rem;
+            color: #555;
+            margin-top: 4px;
+        }
+
+        /* Pixel slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 16px;
+            background: #1e1e40;
+            border: 3px solid #3a3a6a;
+            outline: none;
+            margin-bottom: 24px;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: #ffe033;
+            border: 3px solid #fff;
+            box-shadow: 2px 2px 0 #000;
+            cursor: pointer;
+            image-rendering: pixelated;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            background: #ffe033;
+            border: 3px solid #fff;
+            box-shadow: 2px 2px 0 #000;
+            cursor: pointer;
+        }
+
+        /* Time sig buttons */
+        .timesig-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .timesig-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.55rem;
+            padding: 10px 14px;
+            background: #1e1e40;
+            color: #aaa;
+            border: 3px solid #3a3a6a;
+            box-shadow: 3px 3px 0 #000;
+            cursor: pointer;
+            transition: background 0.1s, color 0.1s;
+        }
+
+        .timesig-btn:hover {
+            background: #2e2e5a;
+            color: #fff;
+        }
+
+        .timesig-btn.selected {
+            background: #ff6bdf;
+            color: #fff;
+            border-color: #fff;
+            box-shadow: 0 0 10px #ff6bdf, 3px 3px 0 #000;
+        }
+
+        /* Start / Stop button */
+        #startBtn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 1rem;
+            width: 100%;
+            padding: 18px;
+            background: #1aaa44;
+            color: #fff;
+            border: 4px solid #fff;
+            box-shadow: 5px 5px 0 #000;
+            cursor: pointer;
+            letter-spacing: 4px;
+            transition: background 0.1s, box-shadow 0.1s, transform 0.1s;
+        }
+
+        #startBtn:hover {
+            background: #22cc55;
+        }
+
+        #startBtn:active {
+            box-shadow: 2px 2px 0 #000;
+            transform: translate(3px, 3px);
+        }
+
+        #startBtn.running {
+            background: #cc2222;
+        }
+
+        #startBtn.running:hover {
+            background: #ee3333;
+        }
+
+        /* Score / lives row */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 16px;
+            font-size: 0.45rem;
+            color: #555;
+            padding: 0 4px;
+        }
+
+        .hud span { color: #ffe033; }
+
+        /* Coin animation on beat */
+        @keyframes coinPop {
+            0%   { transform: scale(1); }
+            30%  { transform: scale(1.5); }
+            100% { transform: scale(1); }
+        }
+
+        .beat-block.pop {
+            animation: coinPop 0.12s ease-out;
+        }
+
+        /* Tap tempo button */
+        #tapBtn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.5rem;
+            width: 100%;
+            padding: 12px;
+            background: #1e1e40;
+            color: #ffe033;
+            border: 3px solid #ffe033;
+            box-shadow: 3px 3px 0 #000;
+            cursor: pointer;
+            margin-top: 12px;
+            letter-spacing: 3px;
+            transition: background 0.1s;
+        }
+
+        #tapBtn:hover { background: #2e2e5a; }
+        #tapBtn:active {
+            box-shadow: 1px 1px 0 #000;
+            transform: translate(2px, 2px);
+        }
+
+        #randomBtn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.5rem;
+            width: 100%;
+            padding: 12px;
+            background: #1e1e40;
+            color: #00e5ff;
+            border: 3px solid #00e5ff;
+            box-shadow: 3px 3px 0 #000;
+            cursor: pointer;
+            margin-top: 12px;
+            letter-spacing: 3px;
+            transition: background 0.1s;
+        }
+
+        #randomBtn:hover { background: #2e2e5a; }
+        #randomBtn:active {
+            box-shadow: 1px 1px 0 #000;
+            transform: translate(2px, 2px);
+        }
+
+        /* Pixel mario coin sprite (CSS only) */
+        .coin-icon {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            background: #ffe033;
+            border-radius: 50%;
+            margin-left: 6px;
+            vertical-align: middle;
+            box-shadow: 0 0 4px #ffe033;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hud">
+        <div>SCORE <span id="scoreDisplay">000000</span></div>
+        <div>♪ DRUM METRONOME ♪</div>
+        <div>BPM <span id="bpmHud">120</span></div>
+    </div>
+
+    <div class="panel pixel-box">
+        <h1>▶ METRONOME ◀</h1>
+        <div class="subtitle">INSERT COIN TO PLAY</div>
+
+        <!-- Beat blocks -->
+        <div class="beat-row" id="beatRow"></div>
+
+        <!-- BPM -->
+        <div class="section-label">── BPM ──</div>
+        <div class="bpm-display">
+            <div class="bpm-number" id="bpmVal">120</div>
+            <div class="bpm-unit">BEATS PER MINUTE</div>
+        </div>
+        <input type="range" id="bpmSlider" min="40" max="320" value="120" oninput="updateBPM(this.value)">
+
+        <!-- Time signature -->
+        <div class="section-label">── BEATS PER BAR ──</div>
+        <div class="timesig-row" id="timeSigRow">
+            <button class="timesig-btn selected" onclick="setTimeSig(this, 4)">4/4</button>
+            <button class="timesig-btn" onclick="setTimeSig(this, 3)">3/4</button>
+            <button class="timesig-btn" onclick="setTimeSig(this, 6)">6/8</button>
+            <button class="timesig-btn" onclick="setTimeSig(this, 2)">2/4</button>
+        </div>
+
+        <!-- Start/Stop -->
+        <button id="startBtn" onclick="toggleMetronome()">► התחל</button>
+
+        <!-- Tap Tempo -->
+        <button id="tapBtn" onclick="tapTempo()"><span class="coin-icon"></span> TAP TEMPO</button>
+
+        <!-- Random BPM -->
+        <button id="randomBtn" onclick="randomBPM()">? BPM RANDOM</button>
+    </div>
+
+    <script>
+        let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let isRunning = false;
+        let nextTickTime = 0;
+        let bpm = 120;
+        let currentBeat = 0;
+        let beatsPerBar = 4;
+        let schedulerTimer = null;
+        let score = 0;
+
+        // Tap tempo
+        let tapTimes = [];
+
+        function buildBeatRow() {
+            const row = document.getElementById('beatRow');
+            row.innerHTML = '';
+            for (let i = 0; i < beatsPerBar; i++) {
+                const block = document.createElement('div');
+                block.className = 'beat-block' + (i === 0 ? ' one' : '');
+                block.id = 'beat-' + i;
+                row.appendChild(block);
+            }
+        }
+
+        function highlightBeat(beat) {
+            for (let i = 0; i < beatsPerBar; i++) {
+                const el = document.getElementById('beat-' + i);
+                if (!el) continue;
+                el.classList.remove('active', 'pop');
+            }
+            const active = document.getElementById('beat-' + beat);
+            if (active) {
+                active.classList.add('active');
+                void active.offsetWidth; // reflow for animation restart
+                active.classList.add('pop');
+            }
+
+            // Score
+            score += (beat === 0 ? 100 : 10);
+            document.getElementById('scoreDisplay').innerText = String(score).padStart(6, '0');
+        }
+
+        function playWoodblock(isAccent, when) {
+            const t = when || audioCtx.currentTime;
+
+            // Tone oscillator — woodblock body
+            const osc = audioCtx.createOscillator();
+            const oscGain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(isAccent ? 1200 : 800, t);
+            osc.frequency.exponentialRampToValueAtTime(isAccent ? 600 : 400, t + 0.04);
+            oscGain.gain.setValueAtTime(isAccent ? 0.7 : 0.5, t);
+            oscGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+            osc.connect(oscGain);
+            oscGain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.08);
+
+            // Noise burst — woodblock click/attack
+            const bufferSize = audioCtx.sampleRate * 0.04;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1);
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const bandpass = audioCtx.createBiquadFilter();
+            bandpass.type = 'bandpass';
+            bandpass.frequency.value = isAccent ? 1400 : 900;
+            bandpass.Q.value = 3;
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.setValueAtTime(isAccent ? 0.6 : 0.35, t);
+            noiseGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+            noise.connect(bandpass);
+            bandpass.connect(noiseGain);
+            noiseGain.connect(audioCtx.destination);
+            noise.start(t);
+            noise.stop(t + 0.04);
+        }
+
+        function scheduler() {
+            while (nextTickTime < audioCtx.currentTime + 0.1) {
+                const beat = currentBeat;
+                const tickAt = nextTickTime;
+
+                // Schedule visual highlight
+                const delay = (tickAt - audioCtx.currentTime) * 1000;
+                setTimeout(() => highlightBeat(beat), Math.max(0, delay));
+
+                playWoodblock(beat === 0, tickAt);
+
+                nextTickTime += 60 / bpm;
+                currentBeat = (currentBeat + 1) % beatsPerBar;
+            }
+            if (isRunning) schedulerTimer = setTimeout(scheduler, 25);
+        }
+
+        function toggleMetronome() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            if (isRunning) {
+                isRunning = false;
+                clearTimeout(schedulerTimer);
+                // Clear all active beats
+                for (let i = 0; i < beatsPerBar; i++) {
+                    const el = document.getElementById('beat-' + i);
+                    if (el) el.classList.remove('active', 'pop');
+                }
+                document.getElementById('startBtn').innerHTML = '► התחל';
+                document.getElementById('startBtn').classList.remove('running');
+            } else {
+                isRunning = true;
+                currentBeat = 0;
+                nextTickTime = audioCtx.currentTime;
+                scheduler();
+                document.getElementById('startBtn').innerHTML = '■ עצור';
+                document.getElementById('startBtn').classList.add('running');
+            }
+        }
+
+        function updateBPM(val) {
+            bpm = parseInt(val);
+            document.getElementById('bpmVal').innerText = val;
+            document.getElementById('bpmHud').innerText = val;
+        }
+
+        function setTimeSig(btn, beats) {
+            document.querySelectorAll('.timesig-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            beatsPerBar = beats;
+            currentBeat = 0;
+            buildBeatRow();
+        }
+
+        function tapTempo() {
+            const now = performance.now();
+            tapTimes.push(now);
+            if (tapTimes.length > 5) tapTimes.shift();
+
+            if (tapTimes.length >= 2) {
+                let intervals = [];
+                for (let i = 1; i < tapTimes.length; i++) {
+                    intervals.push(tapTimes[i] - tapTimes[i-1]);
+                }
+                const avg = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+                const newBpm = Math.round(60000 / avg);
+                const clamped = Math.min(320, Math.max(40, newBpm));
+                bpm = clamped;
+                document.getElementById('bpmSlider').value = clamped;
+                document.getElementById('bpmVal').innerText = clamped;
+                document.getElementById('bpmHud').innerText = clamped;
+            }
+        }
+
+        function randomBPM() {
+            const val = Math.floor(Math.random() * (280 - 40 + 1)) + 40;
+            bpm = val;
+            document.getElementById('bpmSlider').value = val;
+            document.getElementById('bpmVal').innerText = val;
+            document.getElementById('bpmHud').innerText = val;
+        }
+
+        // Init
+        buildBeatRow();
+    </script>
+</body>
+</html>
