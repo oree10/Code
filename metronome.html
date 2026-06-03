@@ -276,6 +276,27 @@
             transform: translate(2px, 2px);
         }
 
+        #randomBtn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.5rem;
+            width: 100%;
+            padding: 12px;
+            background: #1e1e40;
+            color: #00e5ff;
+            border: 3px solid #00e5ff;
+            box-shadow: 3px 3px 0 #000;
+            cursor: pointer;
+            margin-top: 12px;
+            letter-spacing: 3px;
+            transition: background 0.1s;
+        }
+
+        #randomBtn:hover { background: #2e2e5a; }
+        #randomBtn:active {
+            box-shadow: 1px 1px 0 #000;
+            transform: translate(2px, 2px);
+        }
+
         /* Pixel mario coin sprite (CSS only) */
         .coin-icon {
             display: inline-block;
@@ -326,6 +347,9 @@
 
         <!-- Tap Tempo -->
         <button id="tapBtn" onclick="tapTempo()"><span class="coin-icon"></span> TAP TEMPO</button>
+
+        <!-- Random BPM -->
+        <button id="randomBtn" onclick="randomBPM()">? BPM RANDOM</button>
     </div>
 
     <script>
@@ -479,6 +503,14 @@
                 document.getElementById('bpmVal').innerText = clamped;
                 document.getElementById('bpmHud').innerText = clamped;
             }
+        }
+
+        function randomBPM() {
+            const val = Math.floor(Math.random() * (280 - 40 + 1)) + 40;
+            bpm = val;
+            document.getElementById('bpmSlider').value = val;
+            document.getElementById('bpmVal').innerText = val;
+            document.getElementById('bpmHud').innerText = val;
         }
 
         // Init
